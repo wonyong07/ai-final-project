@@ -31,6 +31,7 @@ class ProjectTests(unittest.TestCase):
                 self.assertEqual(result, 0)
                 self.assertIn("=== 배달주문 분석 ===", output.getvalue())
                 self.assertIn("읽은 행 수: 105", output.getvalue())
+                self.assertEqual(len(main.읽기(settings["파일"])), 105)
         finally:
             os.chdir(original_dir)
 

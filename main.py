@@ -17,8 +17,12 @@ import config
 
 def 읽기(경로):
     """CSV 파일을 읽어 사전 목록으로 돌려준다."""
+    파일_경로 = Path(경로)
+    if not 파일_경로.is_absolute():
+        파일_경로 = Path(__file__).resolve().parent / 파일_경로
+
     행들 = []
-    with open(경로, encoding="utf-8") as f:
+    with open(파일_경로, encoding="utf-8") as f:
         for 행 in csv.DictReader(f):
             행들.append(행)
     return 행들
@@ -149,11 +153,7 @@ def main(argv=None):
     )
     print("=== %s 분석 ===" % 설정["이름"])
 
-    데이터_경로 = Path(설정["파일"])
-    if not 데이터_경로.is_absolute():
-        데이터_경로 = Path(__file__).resolve().parent / 데이터_경로
-
-    행들 = 읽기(데이터_경로)
+    행들 = 읽기(설정["파일"])
     print("읽은 행 수: %d" % len(행들))
 
     남김, 버림 = 정제(행들, 설정)
