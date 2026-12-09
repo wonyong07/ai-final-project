@@ -1,6 +1,9 @@
+import csv
+import io
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 
 import config
 import main
@@ -53,6 +56,55 @@ class ProjectTests(unittest.TestCase):
             discarded,
             {"수치가 비어 있음": 1, "숫자가 아님": 1, "범위 밖": 2},
         )
+
+    def test_category_search_shows_only_the_requested_category(self):
+        settings = config.설정()
+        rows, _ = main.정제(main.읽기(settings["파일"]), settings)
+        other_category = next(
+            category for _, category, _ in rows if category != "중식"
+        )
+        output = io.StringIO()
+
+        with redirect_stdout(output):
+            result = main.main(["--category", "중식"])
+
+        self.assertEqual(result, 0)
+        self.assertIn("검색 분류: 중식", output.getvalue())
+        self.assertIn("중식", output.getvalue())
+        self.assertNotIn(other_category, output.getvalue())
+
+    def test_category_search_reports_when_no_category_matches(self):
+        output = io.StringIO()
+
+        with redirect_stdout(output):
+            main.main(["--category", "없는분류"])
+
+        self.assertIn("검색 결과가 없습니다.", output.getvalue())
+
+    def test_export_writes_category_aggregates_to_csv(self):
+        settings = config.설정()
+        rows, _ = main.정제(main.읽기(settings["파일"]), settings)
+        expected = main.분류별_집계(rows)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = os.path.join(temp_dir, "summary.csv")
+            with redirect_stdout(io.StringIO()):
+                result = main.main(["--export", path])
+
+            with open(path, encoding="utf-8-sig", newline="") as file:
+                reader = csv.DictReader(file)
+                exported = list(reader)
+
+        self.assertEqual(result, 0)
+        self.assertEqual(
+            reader.fieldnames, ["분류", "합계", "건수", "최댓값"]
+        )
+        self.assertEqual(len(exported), len(expected))
+        for row in exported:
+            category = row["분류"]
+            self.assertEqual(int(row["합계"]), expected[category]["합계"])
+            self.assertEqual(int(row["건수"]), expected[category]["건수"])
+            self.assertEqual(int(row["최댓값"]), expected[category]["최댓값"])
 
 
 if __name__ == "__main__":

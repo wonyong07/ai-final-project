@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""기록 CSV 를 읽어 분류별로 묶어 보는 프로그램.
+"""배달 주문 CSV를 읽어 음식 종류별로 요약하는 프로그램.
 
 실행
     python3 main.py
 
-주의
-    이 코드는 어딘가 고장나 있습니다. 어디가 왜 고장났는지 찾는 것이
-    13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
+선택 기능
+    python3 main.py --category 중식
+    python3 main.py --export 결과.csv
 """
+import argparse
 import csv
 
 import config
@@ -97,8 +98,36 @@ def 분석하고_출력하기(남김, 설정):
     else:
         print("전체 평균: 분석할 행이 없습니다")
 
+    return 집계
 
-def main():
+
+def 결과_내보내기(집계, 파일경로):
+    """분류별 집계 결과를 엑셀에서 열 수 있는 CSV로 저장한다."""
+    with open(파일경로, "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(집계, key=lambda k: -집계[k]["합계"]):
+            writer.writerow([
+                분류,
+                집계[분류]["합계"],
+                집계[분류]["건수"],
+                집계[분류]["최댓값"],
+            ])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="배달 주문 CSV를 분석합니다.")
+    parser.add_argument(
+        "--category",
+        help="입력한 음식 종류만 검색해 요약합니다.",
+    )
+    parser.add_argument(
+        "--export",
+        metavar="FILE",
+        help="분류별 집계 결과를 CSV 파일로 저장합니다.",
+    )
+    args = parser.parse_args(argv)
+
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
@@ -111,8 +140,20 @@ def main():
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
-    분석하고_출력하기(남김, 설정)
+    if args.category is not None:
+        남김 = [행 for 행 in 남김 if 행[1] == args.category]
+        print("검색 분류: %s" % args.category)
+        print("검색 결과 행 수: %d" % len(남김))
+        if not 남김:
+            print("검색 결과가 없습니다.")
+
+    집계 = 분석하고_출력하기(남김, 설정)
+    if args.export is not None:
+        결과_내보내기(집계, args.export)
+        print("집계 결과 저장: %s" % args.export)
+
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
