@@ -16,6 +16,12 @@ class ProjectTests(unittest.TestCase):
 
         self.assertEqual(config.사용할_도메인, "배달주문")
         self.assertTrue(os.path.isfile(path))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = main.main(["배달주문"])
+
+        self.assertEqual(result, 0)
+        self.assertIn("=== 배달주문 분석 ===", output.getvalue())
 
     def test_read_returns_csv_rows_and_surfaces_missing_file(self):
         with tempfile.TemporaryDirectory() as temp_dir:

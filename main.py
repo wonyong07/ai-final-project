@@ -2,11 +2,11 @@
 """배달 주문 CSV를 읽어 음식 종류별로 요약하는 프로그램.
 
 실행
-    python3 main.py
+    python3 main.py 배달주문
 
 선택 기능
-    python3 main.py --category 중식
-    python3 main.py --export 결과.csv
+    python3 main.py 배달주문 --category 중식
+    python3 main.py 배달주문 --export 결과.csv
 """
 import argparse
 import csv
@@ -116,10 +116,16 @@ def 결과_내보내기(집계, 파일경로):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="배달 주문 CSV를 분석합니다.")
+    parser = argparse.ArgumentParser(description="기록 CSV를 분석합니다.")
+    parser.add_argument(
+        "domain",
+        nargs="?",
+        choices=tuple(config.DOMAINS),
+        help="분석할 도메인 이름입니다. 생략하면 config.py의 기본값을 씁니다.",
+    )
     parser.add_argument(
         "--category",
-        help="입력한 음식 종류만 검색해 요약합니다.",
+        help="입력한 분류만 검색해 요약합니다.",
     )
     parser.add_argument(
         "--export",
@@ -128,7 +134,11 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    설정 = config.설정()
+    설정 = (
+        config.DOMAINS[args.domain]
+        if args.domain is not None
+        else config.설정()
+    )
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
