@@ -18,7 +18,28 @@
 python3 main.py
 ```
 
-테스트는 다음 명령으로 실행합니다.
+분류 하나만 검색하려면 음식 종류를 정확히 입력합니다.
+
+```bash
+python3 main.py --category 중식
+```
+
+분류별 합계·건수·최댓값을 CSV로 저장할 수도 있습니다. 검색과 내보내기를 함께 쓰면 검색된 분류만 저장합니다.
+
+```bash
+python3 main.py --export 결과.csv
+python3 main.py --category 중식 --export 중식_결과.csv
+```
+
+내보낸 CSV는 한글을 엑셀에서 바로 열 수 있도록 UTF-8 BOM 형식으로 저장합니다.
+
+`pytest`로 테스트를 실행합니다.
+
+```bash
+python -m pytest -q
+```
+
+표준 라이브러리 실행기도 사용할 수 있습니다.
 
 ```bash
 python -m unittest -v
@@ -54,12 +75,15 @@ python -m unittest -v
 
 ## When — 지금 어떤 상태인가
 
-배달 주문 데이터의 합계·건수·최댓값과 전체 평균을 출력합니다. 잘못된 데이터 파일 경로는 빈 결과로 숨기지 않고 오류로 알립니다.
+배달 주문 데이터의 합계·건수·최댓값과 전체 평균을 출력합니다. `--category`로 분류를 검색하고 `--export`로 결과를 저장할 수 있습니다. 잘못된 데이터 파일 경로는 빈 결과로 숨기지 않고 오류로 알립니다.
 
 ## Who — 누가 만들었나
 
-- 학번 · 이름: (학번 입력) · 정원용
-- AI를 어디에 썼는지: Copilot SDK in VS Code · 실제 프롬프트 기록은 `prompts.md` 양식에 작성 필요
+- 학번 · 이름: 2026100356 · 정원용
+- AI를 어디에 썼는지: Copilot SDK in VS Code · 상세 기록은 [`prompts.md`](./prompts.md)
+- 복원한 명세: [`specification.md`](./specification.md)
+- 커밋 계획 및 진단: [`commit-plan.md`](./commit-plan.md), [`debugging-records.md`](./debugging-records.md)
+- 발표 영상 준비: [`발표_대본.md`](./발표_대본.md)
 
 ## 테스트
 
@@ -67,4 +91,4 @@ python -m unittest -v
 python -m unittest -v
 ```
 
-테스트 3개가 기본 데이터 파일, CSV 읽기 오류, 빈 값·숫자·범위 경계 처리를 확인합니다.
+테스트 6개가 기본 데이터 파일, CSV 읽기 오류, 빈 값·숫자·범위 경계, 분류 검색, 결과 내보내기를 확인합니다.
