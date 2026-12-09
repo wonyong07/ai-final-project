@@ -12,16 +12,27 @@ import main
 class ProjectTests(unittest.TestCase):
     def test_기본_도메인과_파일_경로가_유효하다(self):
         settings = config.설정()
-        path = os.path.join(os.path.dirname(__file__), settings["파일"])
+        project_dir = os.path.dirname(__file__)
+        path = os.path.join(project_dir, settings["파일"])
 
         self.assertEqual(config.사용할_도메인, "배달주문")
         self.assertTrue(os.path.isfile(path))
-        output = io.StringIO()
-        with redirect_stdout(output):
-            result = main.main(["배달주문"])
+        original_dir = os.getcwd()
+        try:
+            for working_dir, arguments in (
+                (project_dir, ["배달주문"]),
+                (os.path.dirname(project_dir), []),
+            ):
+                os.chdir(working_dir)
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    result = main.main(arguments)
 
-        self.assertEqual(result, 0)
-        self.assertIn("=== 배달주문 분석 ===", output.getvalue())
+                self.assertEqual(result, 0)
+                self.assertIn("=== 배달주문 분석 ===", output.getvalue())
+                self.assertIn("읽은 행 수: 105", output.getvalue())
+        finally:
+            os.chdir(original_dir)
 
     def test_CSV_읽기와_없는_파일_오류가_드러난다(self):
         with tempfile.TemporaryDirectory() as temp_dir:

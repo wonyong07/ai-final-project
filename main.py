@@ -10,6 +10,7 @@
 """
 import argparse
 import csv
+from pathlib import Path
 
 import config
 
@@ -148,7 +149,11 @@ def main(argv=None):
     )
     print("=== %s 분석 ===" % 설정["이름"])
 
-    행들 = 읽기(설정["파일"])
+    데이터_경로 = Path(설정["파일"])
+    if not 데이터_경로.is_absolute():
+        데이터_경로 = Path(__file__).resolve().parent / 데이터_경로
+
+    행들 = 읽기(데이터_경로)
     print("읽은 행 수: %d" % len(행들))
 
     남김, 버림 = 정제(행들, 설정)
