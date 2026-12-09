@@ -59,7 +59,7 @@ python -m unittest -v
 ## Who — 누가 만들었나
 
 - 학번 · 이름: (학번 입력) · 정원용
-- AI를 어디에 썼는지: Copilot SDK in VS Code · 자세한 기록은 `prompts.md`
+- AI를 어디에 썼는지: Copilot SDK in VS Code · 실제 프롬프트 기록은 `prompts.md` 양식에 작성 필요
 
 ## 테스트
 
