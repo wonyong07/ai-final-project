@@ -79,13 +79,12 @@ class ProjectTests(unittest.TestCase):
         self.assertIn("중식", output.getvalue())
         self.assertNotIn(other_category, output.getvalue())
 
-    def test_category_search_reports_when_no_category_matches(self):
-        output = io.StringIO()
+        no_match_output = io.StringIO()
+        with redirect_stdout(no_match_output):
+            no_match_result = main.main(["--category", "없는분류"])
 
-        with redirect_stdout(output):
-            main.main(["--category", "없는분류"])
-
-        self.assertIn("검색 결과가 없습니다.", output.getvalue())
+        self.assertEqual(no_match_result, 0)
+        self.assertIn("검색 결과가 없습니다.", no_match_output.getvalue())
 
     def test_export_writes_category_aggregates_to_csv(self):
         settings = config.설정()
@@ -111,6 +110,28 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(int(row["합계"]), expected[category]["합계"])
             self.assertEqual(int(row["건수"]), expected[category]["건수"])
             self.assertEqual(int(row["최댓값"]), expected[category]["최댓값"])
+
+    def test_duplicate_delivery_rows_are_counted_separately(self):
+        settings = config.설정()
+        duplicate = {
+            "날짜": "2026-01-01",
+            "음식종류": "중식",
+            "금액": "12000",
+        }
+
+        kept, discarded = main.정제([duplicate, duplicate.copy()], settings)
+        summary = main.분류별_집계(kept)
+
+        self.assertEqual(discarded, {
+            "수치가 비어 있음": 0,
+            "숫자가 아님": 0,
+            "범위 밖": 0,
+        })
+        self.assertEqual(summary["중식"], {
+            "합계": 24000,
+            "건수": 2,
+            "최댓값": 12000,
+        })
 
 
 if __name__ == "__main__":
