@@ -10,7 +10,7 @@ import main
 
 
 class ProjectTests(unittest.TestCase):
-    def test_default_domain_points_to_an_existing_data_file(self):
+    def test_기본_도메인과_파일_경로가_유효하다(self):
         settings = config.설정()
         path = os.path.join(os.path.dirname(__file__), settings["파일"])
 
@@ -23,7 +23,7 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn("=== 배달주문 분석 ===", output.getvalue())
 
-    def test_read_returns_csv_rows_and_surfaces_missing_file(self):
+    def test_CSV_읽기와_없는_파일_오류가_드러난다(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             path = os.path.join(temp_dir, "records.csv")
             with open(path, "w", encoding="utf-8", newline="") as file:
@@ -36,7 +36,7 @@ class ProjectTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 main.읽기(os.path.join(temp_dir, "missing.csv"))
 
-    def test_cleaning_keeps_inclusive_max_and_counts_discard_reasons(self):
+    def test_정제는_최댓값과_버림_사유를_확인한다(self):
         settings = {
             "날짜열": "날짜",
             "분류열": "분류",
@@ -63,7 +63,7 @@ class ProjectTests(unittest.TestCase):
             {"수치가 비어 있음": 1, "숫자가 아님": 1, "범위 밖": 2},
         )
 
-    def test_category_search_shows_only_the_requested_category(self):
+    def test_분류_검색은_일치한_분류만_보여준다(self):
         settings = config.설정()
         rows, _ = main.정제(main.읽기(settings["파일"]), settings)
         other_category = next(
@@ -86,7 +86,7 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(no_match_result, 0)
         self.assertIn("검색 결과가 없습니다.", no_match_output.getvalue())
 
-    def test_export_writes_category_aggregates_to_csv(self):
+    def test_집계_결과를_CSV로_내보낸다(self):
         settings = config.설정()
         rows, _ = main.정제(main.읽기(settings["파일"]), settings)
         expected = main.분류별_집계(rows)
@@ -111,7 +111,7 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(int(row["건수"]), expected[category]["건수"])
             self.assertEqual(int(row["최댓값"]), expected[category]["최댓값"])
 
-    def test_duplicate_delivery_rows_are_counted_separately(self):
+    def test_중복_주문은_각각_계산한다(self):
         settings = config.설정()
         duplicate = {
             "날짜": "2026-01-01",
