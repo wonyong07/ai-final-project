@@ -12,23 +12,31 @@
 
 ## How — 어떻게 쓰나
 
-프로젝트 폴더에서 실행합니다.
+프로젝트 폴더에서 도메인 이름을 명령에 붙여 실행합니다. 현재 저장소에 포함된 데이터는 `배달주문`입니다.
 
 ```bash
-python3 main.py
+python main.py 배달주문
 ```
 
-분류 하나만 검색하려면 음식 종류를 정확히 입력합니다.
+설정에는 여섯 도메인이 있지만, 제출 저장소에는 선택한 `배달주문.csv`만 포함되어 있습니다. 다른 도메인을 실행하려면 해당 CSV도 `data/`에 있어야 합니다.
+
+도메인 이름을 생략하면 `config.py`의 기본값을 사용합니다.
 
 ```bash
-python3 main.py --category 중식
+python main.py
+```
+
+분류 하나만 검색하려면 분류 이름을 정확히 입력합니다.
+
+```bash
+python main.py 배달주문 --category 중식
 ```
 
 분류별 합계·건수·최댓값을 CSV로 저장할 수도 있습니다. 검색과 내보내기를 함께 쓰면 검색된 분류만 저장합니다.
 
 ```bash
-python3 main.py --export 결과.csv
-python3 main.py --category 중식 --export 중식_결과.csv
+python main.py 배달주문 --export 결과.csv
+python main.py 배달주문 --category 중식 --export 중식_결과.csv
 ```
 
 내보낸 CSV는 한글을 엑셀에서 바로 열 수 있도록 UTF-8 BOM 형식으로 저장합니다.
@@ -36,7 +44,7 @@ python3 main.py --category 중식 --export 중식_결과.csv
 `pytest`로 테스트를 실행합니다.
 
 ```bash
-python -m pytest -q
+python -m pytest -v
 ```
 
 표준 라이브러리 실행기도 사용할 수 있습니다.
