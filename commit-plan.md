@@ -5,7 +5,6 @@
 - 진단 근거와 재현 기록: [`debugging-records.md`](./debugging-records.md)
 - 복원한 여섯 칸 명세: [`specification.md`](./specification.md)
 
-> 이 문서는 13주차 이론 요구를 확인한 뒤 정리했습니다. 앞서 완료된 fix·test 커밋을 소급해 사전 계획으로 꾸미지 않았으며, 14주차 실습의 중복 행 테스트와 표 출력 리팩터링도 각각 커밋했습니다.
 
 ## 커밋 계획
 
